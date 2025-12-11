@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Herbier Obscur - Catalogue des Plantes Mystérieuses</title>
+  <style>
+    :root {
+      --color-bg-dark: #0a0514;
+      --color-bg-surface: #1a1025;
+      --color-text: #e8e3f0;
+      --color-text-dim: #9d8fb8;
+      --color-accent-poison: #a855f7;
+      --color-accent-psycho: #c026d3;
+      --color-accent-carnivore: #7c3aed;
+      --color-accent-witch: #6366f1;
+      --color-border: #3d2d5a;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #0a0514 0%, #1a0a2e 100%);
+      color: var(--color-text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 3rem;
+      margin-bottom: 2rem;
+      color: var(--color-accent-carnivore);
+      text-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+    }
+    
+    h2 {
+      color: var(--color-accent-poison);
+      margin-bottom: 1rem;
+    }
+    
+    h3 {
+      color: var(--color-accent-psycho);
+    }
+    
+    .category-menu {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+    }
+    
+    .category-menu button {
+      background: var(--color-bg-surface);
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(10, 5, 20, 0.6);
+    }
+    
+    .category-menu button:hover {
+      border-color: var(--color-accent-witch);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    .category-menu button.selected {
+      border-color: var(--color-accent-witch);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+      background: rgba(99, 102, 241, 0.1);
+    }
+    
+    .plant-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .plant-card {
+      background: var(--color-bg-surface);
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(10, 5, 20, 0.6);
+    }
+    
+    .plant-card:hover {
+      border-color: var(--color-accent-witch);
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.5);
+      transform: translateY(-5px);
+    }
+    
+    .plant-card h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.3rem;
+    }
+    
+    .plant-card .latin {
+      color: var(--color-text-dim);
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(10, 5, 20, 0.9);
+    }
+    
+    .modal-content {
+      background-color: var(--color-bg-surface);
+      margin: 3% auto;
+      padding: 2rem;
+      border: 2px solid var(--color-accent-witch);
+      border-radius: 15px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.6);
+      position: relative;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    
+    .close {
+      color: var(--color-text-dim);
+      position: absolute;
+      top: 15px;
+      right: 25px;
+      font-size: 2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+    
+    .close:hover {
+      color: var(--color-accent-poison);
+    }
+    
+    form label {
+      display: block;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+      color: var(--color-accent-carnivore);
+      font-weight: bold;
+    }
+    
+    form input[type="text"],
+    form input[type="file"],
+    form textarea,
+    form select {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--color-bg-dark);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      color: var(--color-text);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    
+    form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    form button {
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--color-accent-carnivore);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+    
+    form button:hover {
+      background: var(--color-accent-poison);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+    }
+    
+    button.danger {
+      background: #8f1e32;
+      margin-top: 1rem;
+    }
+    
+    button.danger:hover {
+      background: #b02a42;
+    }
+    
+    .plant-detail-page {
+      display: none;
+      max-width: 800px;
+      margin: 2rem auto;
+      background: var(--color-bg-surface);
+      padding: 2rem;
+      border-radius: 15px;
+      border: 2px solid var(--color-border);
+      box-shadow: 0 0 40px rgba(10, 5, 20, 0.8);
+      position: relative;
+    }
+    
+    .latin-name {
+      color: var(--color-accent-poison);
+      font-style: italic;
+      margin-bottom: 0.5rem;
+    }
+    
+    .plant-family {
+      color: var(--color-accent-psycho);
+      margin-bottom: 1.5rem;
+    }
+    
+    .plant-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    
+    .plant-photos-grid img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--color-border);
+    }
+    
+    .plant-description-section,
+    .plant-culture-section,
+    .plant-supplier-section {
+      margin: 1.5rem 0;
+      padding: 1rem;
+      background: rgba(26, 16, 37, 0.5);
+      border-radius: 8px;
+      border-left: 4px solid var(--color-accent-carnivore);
+    }
+    
+    .plant-description-section strong,
+    .plant-culture-section strong,
+    .plant-supplier-section strong {
+      color: var(--color-accent-carnivore);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    
+    .fab {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 1rem 1.5rem;
+      background: var(--color-accent-carnivore);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.6);
+      transition: all 0.3s;
+      z-index: 100;
+    }
+    
+    .fab:hover {
+      background: var(--color-accent-poison);
+      box-shadow: 0 6px 30px rgba(168, 85, 247, 0.8);
+      transform: scale(1.1);
+    }
+    
+    .image-preview-item {
+      display: inline-block;
+      position: relative;
+      margin: 0.5rem 0.5rem 0.5rem 0;
+    }
+    
+    .image-preview-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid var(--color-border);
+    }
+    
+    .image-preview-item button {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      background: #8f1e32;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+    
+    .add-btn {
+      display: inline-block;
+      margin: 2rem 0;
+      padding: 1rem 2rem;
+      background: var(--color-accent-carnivore);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .add-btn:hover {
+      background: var(--color-accent-poison);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
+      transform: translateY(-2px);
+    }
+    
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--color-bg-dark);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+    
+    .back-btn:hover {
+      border-color: var(--color-accent-witch);
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    }
+    
+    .detail-info {
+      margin: 1rem 0;
+      padding: 1rem;
+      background: rgba(26, 16, 37, 0.3);
+      border-radius: 8px;
+    }
+    
+    .detail-info strong {
+      color: var(--color-accent-psycho);
+      display: inline-block;
+      min-width: 150px;
+    }
+    
+    .placeholder-text {
+      font-style: italic;
+      color: var(--color-text-dim);
+      background: #200a2d;
+      padding: 2rem 1rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+    
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .category-menu button {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+      }
+      
+      .plant-list {
+        grid-template-columns: 1fr;
+      }
+      
+      .modal-content {
+        width: 95%;
+        padding: 1.5rem;
+      }
+      
+      .fab {
+        bottom: 1rem;
+        right: 1rem;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌿 Herbier Obscur 🌿</h1>
+    
+    <div class="category-menu">
+      <button data-cat="poison">☠️ Plantes Vénéneuses</button>
+      <button data-cat="psycho">🌙 Plantes Hallucinogènes</button>
+      <button data-cat="carnivore">🦷 Plantes Carnivores</button>
+      <button data-cat="witch">🔥 Plantes de Sorcières</button>
+    </div>
+    
+    <div id="plant-list" class="plant-list"></div>
+    
+    <button id="btn-add-plant" class="add-btn" style="display:none;">➕ Ajouter une plante</button>
+  </div>
+
+  <!-- Modal Ajout de Plante -->
+  <div id="add-plant-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="close-add-modal">&times;</span>
+      <h2>Ajouter une nouvelle plante</h2>
+      <form id="add-plant-form">
+        <label for="plantName">Nom français *</label>
+        <input type="text" id="plantName" name="plantName" required>
+		        <label for="plantLatin">Nom latin *</label>
+        <input type="text" id="plantLatin" name="plantLatin" required>
+
+        <label for="plantFamily">Famille botanique *</label>
+        <input type="text" id="plantFamily" name="plantFamily" required>
+
+        <label>Images (vous pouvez en ajouter plusieurs)</label>
+        <div id="add-plant-images-list"></div>
+        <input type="text" id="add-plant-image-url" placeholder="Coller l'URL d'une image">
+        <input type="file" id="add-plant-image-file" accept="image/*">
+        <button type="button" id="btn-add-plant-image">➕ Ajouter cette image</button>
+
+        <label for="plantDescription">Description</label>
+        <textarea id="plantDescription" name="plantDescription"></textarea>
+
+        <label for="plantCulture">Culture</label>
+        <textarea id="plantCulture" name="plantCulture"></textarea>
+
+        <label for="plantSupplier">Fournisseur</label>
+        <input type="text" id="plantSupplier" name="plantSupplier">
+
+        <div id="add-plant-extra-fields"></div>
+
+        <button type="submit">💾 Ajouter la plante</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Édition de Plante -->
+  <div id="edit-plant-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="close-edit-modal">&times;</span>
+      <h2>Modifier la plante</h2>
+      <form id="edit-plant-form">
+        <label for="editPlantName">Nom français *</label>
+        <input type="text" id="editPlantName" name="editPlantName" required>
+
+        <label for="editPlantLatin">Nom latin *</label>
+        <input type="text" id="editPlantLatin" name="editPlantLatin" required>
+
+        <label for="editPlantFamily">Famille botanique *</label>
+        <input type="text" id="editPlantFamily" name="editPlantFamily" required>
+
+        <label>Images (vous pouvez en ajouter plusieurs)</label>
+        <div id="edit-plant-images-list"></div>
+        <input type="text" id="edit-plant-image-url" placeholder="Coller l'URL d'une image">
+        <input type="file" id="edit-plant-image-file" accept="image/*">
+        <button type="button" id="btn-edit-plant-image">➕ Ajouter cette image</button>
+
+        <label for="editPlantDescription">Description</label>
+        <textarea id="editPlantDescription" name="editPlantDescription"></textarea>
+
+        <label for="editPlantCulture">Culture</label>
+        <textarea id="editPlantCulture" name="editPlantCulture"></textarea>
+
+        <label for="editPlantSupplier">Fournisseur</label>
+        <input type="text" id="editPlantSupplier" name="editPlantSupplier">
+
+        <div id="edit-plant-extra-fields"></div>
+
+        <button type="submit">💾 Sauvegarder</button>
+        <button type="button" id="btn-delete-plant" class="danger">🗑️ Supprimer cette plante</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Page de Détail d'une Plante -->
+  <div id="plant-detail" class="plant-detail-page">
+    <button class="back-btn" id="close-detail">← Retour</button>
+    <h2 id="detail-plantName"></h2>
+    <h3 id="detail-plantLatin" class="latin-name"></h3>
+    <div id="detail-plantFamily" class="plant-family"></div>
+    
+    <div id="detail-photos-holder" class="plant-photos-grid"></div>
+    
+    <div class="plant-description-section">
+      <strong>Description :</strong>
+      <div id="detail-plantDescription"></div>
+    </div>
+    
+    <div class="plant-culture-section">
+      <strong>Culture :</strong>
+      <div id="detail-plantCulture"></div>
+    </div>
+    
+    <div class="plant-supplier-section">
+      <strong>Fournisseur :</strong>
+      <div id="detail-plantSupplier"></div>
+    </div>
+    
+    <div id="detail-plant-extra-fields"></div>
+    
+    <button id="btn-edit-plant" class="fab">✏️ Modifier</button>
+  </div>
+
+  <script>
+    // ========== Gestion des données ==========
+    let plantes = JSON.parse(localStorage.getItem("herbierPlantes") || "[]");
+    let currentCat = "poison";
+    let currentIndex = null;
+    let tempImages = [];
+    let tempEditImages = [];
+
+    // ========== Données initiales d'exemple ==========
+    if (plantes.length === 0) {
+      plantes = [
+        {
+          name: "Aconit napel",
+          latin: "Aconitum napellum",
+          family: "Ranunculaceae",
+          images: ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Aconitum_napellus_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-193.jpg/800px-Aconitum_napellus_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-193.jpg"],
+          description: "L'aconit napel est considéré comme la plante la plus toxique d'Europe. Toutes les parties de la plante sont hautement toxiques.",
+          culture: "",
+          fournisseur: "",
+          category: "poison",
+          extra: {
+            toxicParts: "Toutes les parties",
+            toxins: "Aconitine",
+            toxicityLevel: "Mortel"
+          }
+        }
+      ];
+      localStorage.setItem("herbierPlantes", JSON.stringify(plantes));
+    }
+
+    // ========== Affichage de la liste des plantes ==========
+    function renderPlantList() {
+      const listDiv = document.getElementById("plant-list");
+      listDiv.innerHTML = '';
+      
+      const filtered = plantes.filter(p => p.category === currentCat);
+      
+      if (filtered.length === 0) {
+        listDiv.innerHTML = '<p class="placeholder-text">Aucune plante dans cette catégorie. Ajoutez-en une !</p>';
+      } else {
+        filtered.forEach((plant, idx) => {
+          const card = document.createElement("div");
+          card.className = "plant-card";
+          card.innerHTML = `
+            <h3>${plant.name}</h3>
+            <div class="latin">${plant.latin || ''}</div>
+          `;
+          card.addEventListener("click", () => showPlantDetail(plant));
+          listDiv.appendChild(card);
+        });
+      }
+      
+      document.getElementById("btn-add-plant").style.display = "block";
+    }
+
+    // ========== Affichage du détail d'une plante ==========
+    function showPlantDetail(plant) {
+      currentIndex = plantes.indexOf(plant);
+      
+      document.getElementById("detail-plantName").textContent = plant.name;
+      document.getElementById("detail-plantLatin").textContent = plant.latin || "";
+      document.getElementById("detail-plantFamily").textContent = plant.family || "";
+      
+      // Images
+      const photosHolder = document.getElementById("detail-photos-holder");
+      photosHolder.innerHTML = "";
+      if (plant.images && plant.images.length > 0) {
+        plant.images.forEach(url => {
+          const img = document.createElement("img");
+          img.src = url;
+          photosHolder.appendChild(img);
+        });
+      } else {
+        photosHolder.innerHTML = '<div class="placeholder-text">Photo à venir</div>';
+      }
+      
+      document.getElementById("detail-plantDescription").textContent = plant.description || "Description à venir";
+      document.getElementById("detail-plantCulture").textContent = plant.culture || "Informations de culture à venir";
+      document.getElementById("detail-plantSupplier").textContent = plant.fournisseur || "Non renseigné";
+      
+      // Champs spécifiques par catégorie
+      const extraFieldsDiv = document.getElementById("detail-plant-extra-fields");
+      extraFieldsDiv.innerHTML = "";
+      
+      if (plant.category === "poison" && plant.extra) {
+        extraFieldsDiv.innerHTML = `
+          <div class="detail-info"><strong>Parties toxiques :</strong> ${plant.extra.toxicParts || ""}</div>
+          <div class="detail-info"><strong>Toxines :</strong> ${plant.extra.toxins || ""}</div>
+          <div class="detail-info"><strong>Niveau de toxicité :</strong> ${plant.extra.toxicityLevel || ""}</div>
+        `;
+      } else if (plant.category === "psycho" && plant.extra) {
+        extraFieldsDiv.innerHTML = `
+          <div class="detail-info"><strong>Principe actif :</strong> ${plant.extra.activeIngredient || ""}</div>
+          <div class="detail-info"><strong>Origine & utilisation :</strong> ${plant.extra.origin || ""}</div>
+          <div class="detail-info"><strong>Effets :</strong> ${plant.extra.effects || ""}</div>
+        `;
+      } else if (plant.category === "carnivore" && plant.extra) {
+        extraFieldsDiv.innerHTML = `
+          <div class="detail-info"><strong>Type de piège :</strong> ${plant.extra.trapType || ""}</div>
+          <div class="detail-info"><strong>Origine géographique :</strong> ${plant.extra.origin || ""}</div>
+          ${plant.extra.trapDescription ? `<div class="plant-description-section"><strong>Description du piège :</strong><div>${plant.extra.trapDescription}</div></div>` : ''}
+        `;
+      } else if (plant.category === "witch" && plant.extra) {
+        extraFieldsDiv.innerHTML = `
+          <div class="detail-info"><strong>Surnoms :</strong> ${plant.extra.nicknames || ""}</div>
+          <div class="detail-info"><strong>Usage en sorcellerie :</strong> ${plant.extra.witchUse || ""}</div>
+          <div class="detail-info"><strong>Propriétés magiques :</strong> ${plant.extra.magicProperties || ""}</div>
+        `;
+      }
+      
+      document.querySelector(".container").style.display = 'none';
+      document.getElementById("plant-detail").style.display = 'block';
+    }
+
+    // ========== Menu catégories ==========
+    document.querySelectorAll(".category-menu button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentCat = btn.dataset.cat;
+        document.querySelectorAll(".category-menu button").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        document.getElementById("plant-detail").style.display = "none";
+        document.querySelector(".container").style.display = '';
+        renderPlantList();
+      });
+    });
+
+    // ========== Bouton Retour ==========
+    document.getElementById("close-detail").addEventListener("click", () => {
+      document.getElementById("plant-detail").style.display = "none";
+      document.querySelector(".container").style.display = '';
+      renderPlantList();
+    });
+
+    // ========== Modal Ajout - Ouverture ==========
+    document.getElementById("btn-add-plant").addEventListener("click", () => {
+      document.getElementById("add-plant-form").reset();
+      tempImages = [];
+      document.getElementById("add-plant-images-list").innerHTML = "";
+      renderExtraFieldsForAdd();
+      document.getElementById("add-plant-modal").style.display = "block";
+    });
+
+    document.getElementById("close-add-modal").addEventListener("click", () => {
+      document.getElementById("add-plant-modal").style.display = "none";
+    });
+
+    // ========== Champs spécifiques par catégorie - AJOUT ==========
+    function renderExtraFieldsForAdd() {
+      const extraDiv = document.getElementById("add-plant-extra-fields");
+      extraDiv.innerHTML = "";
+      
+      if (currentCat === "poison") {
+        extraDiv.innerHTML = `
+          <label for="toxicParts">Parties toxiques</label>
+          <input type="text" id="toxicParts" name="toxicParts">
+          
+          <label for="toxins">Toxines</label>
+          <input type="text" id="toxins" name="toxins">
+          
+          <label for="toxicityLevel">Niveau de toxicité</label>
+          <input type="text" id="toxicityLevel" name="toxicityLevel">
+        `;
+      } else if (currentCat === "psycho") {
+        extraDiv.innerHTML = `
+          <label for="activeIngredient">Principe actif</label>
+          <input type="text" id="activeIngredient" name="activeIngredient">
+          
+          <label for="origin">Origine & utilisation</label>
+          <textarea id="origin" name="origin"></textarea>
+          
+          <label for="effects">Effets</label>
+          <textarea id="effects" name="effects"></textarea>
+        `;
+      } else if (currentCat === "carnivore") {
+        extraDiv.innerHTML = `
+          <label for="trapType">Type de piège</label>
+          <input type="text" id="trapType" name="trapType">
+          
+          <label for="origin">Origine géographique</label>
+          <input type="text" id="origin" name="origin">
+          
+          <label for="trapDescription">Description du piège</label>
+          <textarea id="trapDescription" name="trapDescription"></textarea>
+        `;
+      } else if (currentCat === "witch") {
+        extraDiv.innerHTML = `
+          <label for="nicknames">Surnoms</label>
+          <input type="text" id="nicknames" name="nicknames">
+          
+          <label for="witchUse">Usage en sorcellerie</label>
+          <textarea id="witchUse" name="witchUse"></textarea>
+          
+          <label for="magicProperties">Propriétés magiques</label>
+          <textarea id="magicProperties" name="magicProperties"></textarea>
+        `;
+      }
+    }
+
+    // ========== Ajout d'images - AJOUT ==========
+    document.getElementById("btn-add-plant-image").addEventListener("click", () => {
+      const url = document.getElementById("add-plant-image-url").value;
+      if (url && url.trim().length > 0) {
+        tempImages.push(url.trim());
+        refreshAddImages();
+        document.getElementById("add-plant-image-url").value = '';
+        return;
+      }
+      
+      const file = document.getElementById("add-plant-image-file").files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempImages.push(e.target.result);
+          refreshAddImages();
+        };
+        reader.readAsDataURL(file);
+        document.getElementById("add-plant-image-file").value = '';
+      }
+    });
+
+    function refreshAddImages() {
+      const div = document.getElementById("add-plant-images-list");
+      div.innerHTML = tempImages.map((url, i) => `
+        <div class="image-preview-item">
+          <img src="${url}" />
+          <button type="button" onclick="tempImages.splice(${i}, 1); refreshAddImages();">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ========== Soumission du formulaire AJOUT ==========
+    document.getElementById("add-plant-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      
+      const plant = {
+        name: document.getElementById("plantName").value,
+        latin: document.getElementById("plantLatin").value,
+        family: document.getElementById("plantFamily").value,
+        images: [...tempImages],
+        description: document.getElementById("plantDescription").value,
+        culture: document.getElementById("plantCulture").value,
+        fournisseur: document.getElementById("plantSupplier").value,
+        category: currentCat,
+        extra: {}
+      };
+      
+      // Récupération des champs spécifiques selon la catégorie
+      if (currentCat === "poison") {
+        plant.extra.toxicParts = document.getElementById("toxicParts")?.value || "";
+        plant.extra.toxins = document.getElementById("toxins")?.value || "";
+        plant.extra.toxicityLevel = document.getElementById("toxicityLevel")?.value || "";
+      } else if (currentCat === "psycho") {
+        plant.extra.activeIngredient = document.getElementById("activeIngredient")?.value || "";
+        plant.extra.origin = document.getElementById("origin")?.value || "";
+        plant.extra.effects = document.getElementById("effects")?.value || "";
+      } else if (currentCat === "carnivore") {
+        plant.extra.trapType = document.getElementById("trapType")?.value || "";
+        plant.extra.origin = document.getElementById("origin")?.value || "";
+        plant.extra.trapDescription = document.getElementById("trapDescription")?.value || "";
+      } else if (currentCat === "witch") {
+        plant.extra.nicknames = document.getElementById("nicknames")?.value || "";
+        plant.extra.witchUse = document.getElementById("witchUse")?.value || "";
+        plant.extra.magicProperties = document.getElementById("magicProperties")?.value || "";
+      }
+      
+      plantes.push(plant);
+      localStorage.setItem("herbierPlantes", JSON.stringify(plantes));
+      document.getElementById("add-plant-modal").style.display = "none";
+      renderPlantList();
+    });
+
+    // ========== Modal Édition - Ouverture ==========
+    document.getElementById("btn-edit-plant").addEventListener("click", () => {
+      const plant = plantes[currentIndex];
+      
+      document.getElementById("editPlantName").value = plant.name || "";
+      document.getElementById("editPlantLatin").value = plant.latin || "";
+      document.getElementById("editPlantFamily").value = plant.family || "";
+      document.getElementById("editPlantDescription").value = plant.description || "";
+      document.getElementById("editPlantCulture").value = plant.culture || "";
+      document.getElementById("editPlantSupplier").value = plant.fournisseur || "";
+      
+      tempEditImages = plant.images ? [...plant.images] : [];
+      refreshEditImages();
+      
+      renderExtraFieldsForEdit(plant);
+      
+      document.getElementById("edit-plant-modal").style.display = "block";
+    });
+
+    document.getElementById("close-edit-modal").addEventListener("click", () => {
+      document.getElementById("edit-plant-modal").style.display = "none";
+    });
+
+    // ========== Champs spécifiques par catégorie - ÉDITION ==========
+    function renderExtraFieldsForEdit(plant) {
+      const extraDiv = document.getElementById("edit-plant-extra-fields");
+      extraDiv.innerHTML = "";
+      
+      if (plant.category === "poison") {
+        extraDiv.innerHTML = `
+          <label for="editToxicParts">Parties toxiques</label>
+          <input type="text" id="editToxicParts" name="editToxicParts" value="${plant.extra?.toxicParts || ''}">
+          
+          <label for="editToxins">Toxines</label>
+          <input type="text" id="editToxins" name="editToxins" value="${plant.extra?.toxins || ''}">
+          
+          <label for="editToxicityLevel">Niveau de toxicité</label>
+          <input type="text" id="editToxicityLevel" name="editToxicityLevel" value="${plant.extra?.toxicityLevel || ''}">
+        `;
+      } else if (plant.category === "psycho") {
+        extraDiv.innerHTML = `
+          <label for="editActiveIngredient">Principe actif</label>
+          <input type="text" id="editActiveIngredient" name="editActiveIngredient" value="${plant.extra?.activeIngredient || ''}">
+          
+          <label for="editOrigin">Origine & utilisation</label>
+          <textarea id="editOrigin" name="editOrigin">${plant.extra?.origin || ''}</textarea>
+          
+          <label for="editEffects">Effets</label>
+          <textarea id="editEffects" name="editEffects">${plant.extra?.effects || ''}</textarea>
+        `;
+      } else if (plant.category === "carnivore") {
+        extraDiv.innerHTML = `
+          <label for="editTrapType">Type de piège</label>
+          <input type="text" id="editTrapType" name="editTrapType" value="${plant.extra?.trapType || ''}">
+          
+          <label for="editOrigin">Origine géographique</label>
+          <input type="text" id="editOrigin" name="editOrigin" value="${plant.extra?.origin || ''}">
+          
+          <label for="editTrapDescription">Description du piège</label>
+          <textarea id="editTrapDescription" name="editTrapDescription">${plant.extra?.trapDescription || ''}</textarea>
+        `;
+      } else if (plant.category === "witch") {
+        extraDiv.innerHTML = `
+          <label for="editNicknames">Surnoms</label>
+          <input type="text" id="editNicknames" name="editNicknames" value="${plant.extra?.nicknames || ''}">
+          
+          <label for="editWitchUse">Usage en sorcellerie</label>
+          <textarea id="editWitchUse" name="editWitchUse">${plant.extra?.witchUse || ''}</textarea>
+          
+          <label for="editMagicProperties">Propriétés magiques</label>
+          <textarea id="editMagicProperties" name="editMagicProperties">${plant.extra?.magicProperties || ''}</textarea>
+        `;
+      }
+    }
+
+    // ========== Ajout d'images - ÉDITION ==========
+    document.getElementById("btn-edit-plant-image").addEventListener("click", () => {
+      const url = document.getElementById("edit-plant-image-url").value;
+      if (url && url.trim().length > 0) {
+        tempEditImages.push(url.trim());
+        refreshEditImages();
+        document.getElementById("edit-plant-image-url").value = '';
+        return;
+      }
+      
+      const file = document.getElementById("edit-plant-image-file").files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempEditImages.push(e.target.result);
+          refreshEditImages();
+        };
+        reader.readAsDataURL(file);
+        document.getElementById("edit-plant-image-file").value = '';
+      }
+    });
+
+    function refreshEditImages() {
+      const div = document.getElementById("edit-plant-images-list");
+      div.innerHTML = tempEditImages.map((url, i) => `
+        <div class="image-preview-item">
+          <img src="${url}" />
+          <button type="button" onclick="tempEditImages.splice(${i}, 1); refreshEditImages();">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ========== Soumission du formulaire ÉDITION ==========
+    document.getElementById("edit-plant-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      
+      let plant = plantes[currentIndex];
+      plant.name = document.getElementById("editPlantName").value;
+      plant.latin = document.getElementById("editPlantLatin").value;
+      plant.family = document.getElementById("editPlantFamily").value;
+      plant.images = [...tempEditImages];
+      plant.description = document.getElementById("editPlantDescription").value;
+      plant.culture = document.getElementById("editPlantCulture").value;
+      plant.fournisseur = document.getElementById("editPlantSupplier").value;
+      
+      if (!plant.extra) plant.extra = {};
+      
+      // Récupération des champs spécifiques selon la catégorie
+      if (plant.category === "poison") {
+        plant.extra.toxicParts = document.getElementById("editToxicParts")?.value || "";
+        plant.extra.toxins = document.getElementById("editToxins")?.value || "";
+        plant.extra.toxicityLevel = document.getElementById("editToxicityLevel")?.value || "";
+      } else if (plant.category === "psycho") {
+        plant.extra.activeIngredient = document.getElementById("editActiveIngredient")?.value || "";
+        plant.extra.origin = document.getElementById("editOrigin")?.value || "";
+        plant.extra.effects = document.getElementById("editEffects")?.value || "";
+      } else if (plant.category === "carnivore") {
+        plant.extra.trapType = document.getElementById("editTrapType")?.value || "";
+        plant.extra.origin = document.getElementById("editOrigin")?.value || "";
+        plant.extra.trapDescription = document.getElementById("editTrapDescription")?.value || "";
+      } else if (plant.category === "witch") {
+        plant.extra.nicknames = document.getElementById("editNicknames")?.value || "";
+        plant.extra.witchUse = document.getElementById("editWitchUse")?.value || "";
+        plant.extra.magicProperties = document.getElementById("editMagicProperties")?.value || "";
+      }
+      
+      localStorage.setItem("herbierPlantes", JSON.stringify(plantes));
+      document.getElementById("edit-plant-modal").style.display = "none";
+      showPlantDetail(plant);
+    });
+
+    // ========== Suppression d'une plante ==========
+    document.getElementById("btn-delete-plant").addEventListener("click", () => {
+      if (confirm("Êtes-vous sûr de vouloir supprimer définitivement cette plante ?")) {
+        plantes.splice(currentIndex, 1);
+        localStorage.setItem("herbierPlantes", JSON.stringify(plantes));
+        document.getElementById("edit-plant-modal").style.display = "none";
+        document.getElementById("plant-detail").style.display = "none";
+        document.querySelector(".container").style.display = '';
+        renderPlantList();
+      }
+    });
+
+    // ========== Fermeture des modals en cliquant à l'extérieur ==========
+    window.addEventListener("click", (event) => {
+      if (event.target.classList.contains("modal")) {
+        event.target.style.display = "none";
+      }
+    });
+
+    // ========== Initialisation ==========
+    document.querySelector(".category-menu button[data-cat='poison']").classList.add("selected");
+    renderPlantList();
+  </script>
+</body>
+</html>
+
